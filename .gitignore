@@ -1,2 +1,4 @@
 node_modules
 *.mnemonic
+dist
+apps/web/.env

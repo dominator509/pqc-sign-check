@@ -15,7 +15,17 @@ Built with `@qorechain/pqc` (QoreChain kit, credited) and its dependency `@noble
     node cli.mjs demo     # sign, verify, then tamper and confirm it fails
     npm test
 
-Status: library, tests and testnet proof are done (see below).
+## Web app (QoreX)
+
+`apps/web` is a Vite + React app created with `npx create-qorechain-dapp apps/web -t fullstack-web --network testnet`, then changed for this project. It connects to QoreX (`window.qorex`, through `@qorechain/wallet-adapter`), sends one hybrid-signed (secp256k1 plus ML-DSA-87) transfer from the QoreX wallet on `qorechain-diana`, reads a balance, and runs an ML-DSA-87 sign and verify self-check in the browser.
+
+    cd apps/web && npm install && npm run dev
+
+Live testnet demo (GitHub Pages, once the pull request merges): https://dominator509.github.io/pqc-sign-check/
+
+Status: library, tests and testnet proof are done (see below). The web app builds in CI; it deploys to GitHub Pages when the pull request lands.
+
+Demo video (about 1 minute): <https://youtu.be/XJ2NokEG_Ho>
 
 ## Testnet proof (QoreChain `qorechain-diana`)
 
@@ -29,12 +39,12 @@ cd testnet && npm install
 QORE_MNEMONIC_FILE=~/.qore/mnemonic node send-hybrid.mjs
 ```
 
-Example run: tx `E40C584F7CC8FA0D0DFC4E5635D8A3D64FF00FDE83F35819F8D53A0A1AE0A355` on `qorechain-diana`, code 0, a hybrid-signed transfer.
+Proof run: tx `703432AB8293516F95BAE86EF8080EC3FC0E85CB03ADD0F1AB0AB523B1B2E10E` on `qorechain-diana`, a hybrid-signed transfer from the declared address (ML-DSA-87 key registered for it on chain).
 
 ## Credits
 
 - [`@qorechain/pqc`](https://www.npmjs.com/package/@qorechain/pqc) and [`@qorechain/sdk`](https://www.npmjs.com/package/@qorechain/sdk) from QoreChain: ML-DSA-87 and SHAKE256 primitives, wallet derivation, hybrid transaction signing.
 - [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum) by Paul Miller, used underneath for ML-DSA.
 - Category: Quantum Pass (QoreChain Developer Fest, "Build Before Q-Day").
-- Testnet address used by this project: `qor1mwhcdn7h6cs690zp8l5naeam2macrkj3tmzcnj` (chain `qorechain-diana`, throwaway, no real value).
+- Testnet address used by this project: `qor1t69l7tvlvu09t6a04uyrz47wfq3yztgwv69lxf` (chain `qorechain-diana`, throwaway, no real value).
 - This is a small teaching tool. It has not had a professional security audit; do not use it to protect real funds.
