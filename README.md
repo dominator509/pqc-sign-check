@@ -15,7 +15,15 @@ Built with `@qorechain/pqc` (QoreChain kit, credited) and its dependency `@noble
     node cli.mjs demo     # sign, verify, then tamper and confirm it fails
     npm test
 
-Status: library, tests and testnet proof are done (see below).
+## Web app (QoreX)
+
+`apps/web` is a Vite + React app created with `npx create-qorechain-dapp apps/web -t fullstack-web --network testnet`, then changed for this project. It connects to QoreX (`window.qorex`, through `@qorechain/wallet-adapter`), sends one hybrid-signed (secp256k1 plus ML-DSA-87) transfer from the QoreX wallet on `qorechain-diana`, reads a balance, and runs an ML-DSA-87 sign and verify self-check in the browser.
+
+    cd apps/web && npm install && npm run dev
+
+Live testnet demo (GitHub Pages): https://dominator509.github.io/pqc-sign-check/
+
+Status: library, tests, web app and testnet proof are done (see below).
 
 ## Testnet proof (QoreChain `qorechain-diana`)
 
@@ -36,5 +44,5 @@ Example run: tx `E40C584F7CC8FA0D0DFC4E5635D8A3D64FF00FDE83F35819F8D53A0A1AE0A35
 - [`@qorechain/pqc`](https://www.npmjs.com/package/@qorechain/pqc) and [`@qorechain/sdk`](https://www.npmjs.com/package/@qorechain/sdk) from QoreChain: ML-DSA-87 and SHAKE256 primitives, wallet derivation, hybrid transaction signing.
 - [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum) by Paul Miller, used underneath for ML-DSA.
 - Category: Quantum Pass (QoreChain Developer Fest, "Build Before Q-Day").
-- Testnet address used by this project: `qor1mwhcdn7h6cs690zp8l5naeam2macrkj3tmzcnj` (chain `qorechain-diana`, throwaway, no real value).
+- Testnet address used by this project: `qor1t69l7tvlvu09t6a04uyrz47wfq3yztgwv69lxf` (chain `qorechain-diana`, throwaway, no real value).
 - This is a small teaching tool. It has not had a professional security audit; do not use it to protect real funds.
