@@ -21,9 +21,11 @@ Built with `@qorechain/pqc` (QoreChain kit, credited) and its dependency `@noble
 
     cd apps/web && npm install && npm run dev
 
-Live testnet demo (GitHub Pages): https://dominator509.github.io/pqc-sign-check/
+Live testnet demo (GitHub Pages, once the pull request merges): https://dominator509.github.io/pqc-sign-check/
 
-Status: library, tests, web app and testnet proof are done (see below).
+Status: library, tests and testnet proof are done (see below). The web app builds in CI; it deploys to GitHub Pages when the pull request lands.
+
+Demo video (about 1 minute): <https://youtu.be/XJ2NokEG_Ho>
 
 ## Testnet proof (QoreChain `qorechain-diana`)
 
@@ -37,7 +39,7 @@ cd testnet && npm install
 QORE_MNEMONIC_FILE=~/.qore/mnemonic node send-hybrid.mjs
 ```
 
-Example run: tx `E40C584F7CC8FA0D0DFC4E5635D8A3D64FF00FDE83F35819F8D53A0A1AE0A355` on `qorechain-diana`, code 0, a hybrid-signed transfer.
+Proof run (sent by `send-hybrid.mjs` from the declared testnet address): tx `703432AB8293516F95BAE86EF8080EC3FC0E85CB03ADD0F1AB0AB523B1B2E10E` on `qorechain-diana`, code 0, a hybrid-signed (secp256k1 + ML-DSA-87) transfer of 1 uqor to the same address.
 
 ## Credits
 

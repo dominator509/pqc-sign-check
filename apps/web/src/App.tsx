@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { createClient, type QoreChainClient } from "@qorechain/sdk";
 import { mldsa } from "@qorechain/pqc";
@@ -24,12 +24,19 @@ export function App(): JSX.Element {
     [],
   );
   const [address, setAddress] = useState("");
+  const [lookup, setLookup] = useState("");
   const [balances, setBalances] = useState<Balance[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
   const [pqc, setPqc] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  async function readAddress(): Promise<string> {
+    const w = window as unknown as { qorex?: { native?: { getKey(c: string): Promise<{ bech32Address?: string }> } } };
+    const key = await w.qorex?.native?.getKey(CHAIN_ID);
+    return typeof key?.bech32Address === "string" ? key.bech32Address : "";
+  }
 
   async function connect(): Promise<void> {
     setError(null);
@@ -38,17 +45,28 @@ export function App(): JSX.Element {
       return;
     }
     try {
-      const provider = await connectQorex({ chainId: CHAIN_ID });
-      const w = window as unknown as { qorex?: { native?: { getKey(c: string): Promise<{ bech32Address?: string; address: number[] | string }> } } };
-      const key = await w.qorex?.native?.getKey(CHAIN_ID);
-      void provider;
-      const addr = typeof key?.bech32Address === "string" ? key.bech32Address : "";
+      await connectQorex({ chainId: CHAIN_ID });
+      const addr = await readAddress();
       setAddress(addr);
+      setLookup(addr);
       setStatus(addr ? `Connected to QoreX: ${addr}` : "Connected to QoreX.");
     } catch (err) {
       setError(isQorexRejection(err) ? "Request rejected in QoreX." : String(err instanceof Error ? err.message : err));
     }
   }
+
+  // Follow account / network changes inside QoreX.
+  useEffect(() => {
+    const onChange = (): void => {
+      void readAddress().then((addr) => {
+        setAddress(addr);
+        setLookup(addr);
+        setStatus(addr ? `Connected to QoreX: ${addr}` : null);
+      });
+    };
+    window.addEventListener("qorex_keystorechange", onChange);
+    return () => window.removeEventListener("qorex_keystorechange", onChange);
+  }, []);
 
   async function sendProof(): Promise<void> {
     setError(null);
@@ -68,7 +86,13 @@ export function App(): JSX.Element {
         memo: "pqc-sign-check hybrid proof",
       });
       setTxHash(res.txHash);
-      setStatus(res.code === 0 ? "Hybrid-signed transaction landed." : `Chain code ${res.code}`);
+      // QoreX reports the post-quantum layer state; only call it hybrid when it was actually shielded.
+      const shield = (res as { shield?: string }).shield ?? "unknown";
+      setStatus(res.code === 0
+        ? shield === "shielded"
+          ? "Hybrid-signed transaction landed (shielded)."
+          : `Transaction landed; shield state: ${shield}.`
+        : `Chain code ${res.code}; shield state: ${shield}.`);
     } catch (err) {
       setError(isQorexRejection(err) ? "Request rejected in QoreX." : String(err instanceof Error ? err.message : err));
     } finally {
@@ -79,10 +103,10 @@ export function App(): JSX.Element {
   async function loadBalance(): Promise<void> {
     setError(null);
     setBalances(null);
-    if (!address.trim()) { setError("Enter or connect an address first."); return; }
+    if (!lookup.trim()) { setError("Enter or connect an address first."); return; }
     setLoading(true);
     try {
-      const res = await client.rest.getAllBalances(address.trim());
+      const res = await client.rest.getAllBalances(lookup.trim());
       setBalances(res.balances as Balance[]);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -118,7 +142,7 @@ export function App(): JSX.Element {
 
       <section style={{ marginTop: "1.5rem" }}>
         <h2>2. Send a hybrid-signed transaction</h2>
-        <p>Sends 0.000001 QOR to your own address. QoreX signs with secp256k1 and ML-DSA-87 together.</p>
+        <p>Sends 0.000001 QOR to your own address. QoreX signs it; on the native lane it adds the ML-DSA-87 layer, which the result confirms as shielded.</p>
         <button onClick={sendProof} disabled={loading || !address}>Send via QoreX</button>
         {txHash && <p>Tx hash: <code>{txHash}</code></p>}
       </section>
@@ -126,7 +150,7 @@ export function App(): JSX.Element {
       <section style={{ marginTop: "1.5rem" }}>
         <h2>3. Balance</h2>
         <div style={{ display: "flex", gap: "0.5rem" }}>
-          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="qor1..." style={{ flex: 1, padding: "0.5rem" }} aria-label="QoreChain address" />
+          <input value={lookup} onChange={(e) => setLookup(e.target.value)} placeholder="qor1..." style={{ flex: 1, padding: "0.5rem" }} aria-label="QoreChain address" />
           <button onClick={loadBalance} disabled={loading}>Get balance</button>
         </div>
         {balances && <ul>{balances.length === 0 && <li>(no balances)</li>}{balances.map((b) => <li key={b.denom}>{b.amount} {b.denom}</li>)}</ul>}
