@@ -39,7 +39,7 @@ cd testnet && npm install
 QORE_MNEMONIC_FILE=~/.qore/mnemonic node send-hybrid.mjs
 ```
 
-Proof run: a hybrid-signed (secp256k1 + ML-DSA-87) transfer of 1 uqor from the declared testnet address to itself, tx `703432AB8293516F95BAE86EF8080EC3FC0E85CB03ADD0F1AB0AB523B1B2E10E` on `qorechain-diana`, code 0, a hybrid-signed (secp256k1 + ML-DSA-87) transfer of 1 uqor to the same address.
+Proof run: tx `703432AB8293516F95BAE86EF8080EC3FC0E85CB03ADD0F1AB0AB523B1B2E10E` on `qorechain-diana`, a hybrid-signed transfer from the declared address (ML-DSA-87 key registered for it on chain).
 
 ## Credits
 
